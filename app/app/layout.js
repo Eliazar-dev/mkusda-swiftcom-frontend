@@ -12,7 +12,7 @@ export default function Shell({ children }) {
   const canSend = has("ministry_head", "hod");
   const items = [["/app", "Dashboard", true], ["/app/new", "New request", canSend],
     ["/app/reports", has("pastor", "patron") ? "Monthly report" : "Weekly report", has("elder", "council_member", "pastor", "patron", "admin")],
-    ["/app/shared", "Shared with us", has("hod")], ["/app/announcements", "Announcements", true],
+    ["/app/shared", "Shared with us", has("hod")], ["/app/announcements", "Announcements", true], ["/app/account", "Account", true],
     ["/app/admin", "Admin", has("admin")], ["/app/staff", "Swiftcom staff", user.is_platform_admin]].filter((i) => i[2]);
   const org = user.organisation;
   return (
