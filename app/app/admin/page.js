@@ -91,6 +91,7 @@ function UnitsTab() {
 function PeopleTab() {
   const [pos, setPos] = useState(null), [users, setUsers] = useState([]), [units, setUnits] = useState([]), [pick, setPick] = useState({}), [, say, box] = useMsg();
   const [u, setU] = useState({ email: "", full_name: "", phone: "", whatsapp_number: "", preferred_channel: "sms", password: "" });
+  const [pf, setPf] = useState({ title: "", unit: "", role: "hod" });
   const load = () => Promise.all([api("/api/positions/"), api("/api/users/"), api("/api/units/")]).then(([p, us, un]) => { setPos(list(p)); setUsers(list(us)); setUnits(list(un)); }).catch((e) => say(e.message, true));
   useEffect(() => { load(); }, []);
   if (!pos) return <Loading />;
@@ -100,6 +101,7 @@ function PeopleTab() {
   const replace = (p) => { const c = pick[p.id] || {}; if (!c.user) return say("Choose a person first.", true); run(() => api(`/api/positions/${p.id}/replace/`, { method: "POST", body: { user_id: Number(c.user), start_date: c.date || null, acting: !!c.acting } }), "Done. Pending items now go to the new person."); };
   const end = (p) => run(() => api(`/api/positions/${p.id}/end_term/`, { method: "POST", body: { end_date: (pick[p.id] || {}).date || null } }), "Term ended. The login was shut.");
   const mk = (e) => { e.preventDefault(); run(() => api("/api/users/", { method: "POST", body: u }), "Person added."); setU({ ...u, email: "", full_name: "", phone: "", password: "" }); };
+  const addPos = (e) => { e.preventDefault(); run(() => api("/api/positions/", { method: "POST", body: { title: pf.title, unit: Number(pf.unit), role: pf.role } }), "Position added. Now assign a person above."); setPf({ title: "", unit: "", role: "hod" }); };
   return (
     <div>{box}
       <Card title="Positions"><table><thead><tr><th>Position</th><th>Holder</th><th>Change</th></tr></thead><tbody>
@@ -118,7 +120,13 @@ function PeopleTab() {
           <Field label="WhatsApp number (Pastors)"><input value={u.whatsapp_number} onChange={(e) => setU({ ...u, whatsapp_number: e.target.value })} /></Field>
           <Field label="Send codes by"><select value={u.preferred_channel} onChange={(e) => setU({ ...u, preferred_channel: e.target.value })}><option value="sms">SMS</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></Field>
           <Field label="Temporary password"><input type="password" value={u.password} onChange={(e) => setU({ ...u, password: e.target.value })} required minLength={8} /></Field>
-          <div style={{ marginTop: 12 }}><button className="btn">Add person</button></div></form></Card></div>
+          <div style={{ marginTop: 12 }}><button className="btn">Add person</button></div></form></Card>
+        <Card title="Add a position"><form onSubmit={addPos}>
+          <Field label="Position title"><input value={pf.title} onChange={(e) => setPf({ ...pf, title: e.target.value })} placeholder="e.g. Head of Ushering" required /></Field>
+          <Field label="Unit"><select value={pf.unit} onChange={(e) => setPf({ ...pf, unit: e.target.value })} required><option value="">Choose…</option>{units.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+          <Field label="Role"><select value={pf.role} onChange={(e) => setPf({ ...pf, role: e.target.value })}>{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+          <div style={{ marginTop: 12 }}><button className="btn">Add position</button></div></form>
+          <small style={{ display: "block", marginTop: 8 }}>For a new department: add the unit in “Departments and ministries”, add the person below, add its position here, then use Assign above.</small></Card></div>
     </div>
   );
 }
