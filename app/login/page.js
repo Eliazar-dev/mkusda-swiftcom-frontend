@@ -14,7 +14,7 @@ export default function Login() {
   async function go(e) {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      if (step === 1) { const d = await api("/api/auth/login/", { method: "POST", public: true, body: { identifier: id, password: pw } }); setChallenge(d.challenge_id); setStep(2); }
+      if (step === 1) { const d = await api("/api/auth/login/", { method: "POST", public: true, body: { identifier: id, password: pw } }); if (d.access) { finish(d); router.push("/app"); } else { setChallenge(d.challenge_id); setStep(2); } }
       else { const d = await api("/api/auth/verify/", { method: "POST", public: true, body: { challenge_id: challenge, code } }); finish(d); router.push("/app"); }
     } catch (er) { setErr(er.message); }
     setBusy(false);
